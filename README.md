@@ -1,4 +1,6 @@
-# SQUALL LINE
+# LAST LANTERN AIRLIFT
+
+**LAST LANTERN AIRLIFT: 9 sorties, 18 stages, 3 storm fronts, 18 refits, 20 feats - fly a rescue flying boat through Ha Long Bay before Typhoon No. 9, lifting crews off lit piers as the bay goes dark**
 
 A rescue flying boat, nine sorties and one typhoon. Ha Long Bay, the last light of day.
 

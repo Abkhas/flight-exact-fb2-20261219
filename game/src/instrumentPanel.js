@@ -43,7 +43,7 @@ export function drawInstrumentStrip(ctx, state, y = 548) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#9db4bd';
   ctx.font = `10px ${FONT}`;
-  ctx.fillText('SQUALL LINE', 372, y + 46);
+  ctx.fillText('LAST LANTERN AIRLIFT', 372, y + 46);
   ctx.fillStyle = PALETTE.cream;
   ctx.font = `bold 12px ${FONT_MONO}`;
   ctx.fillText(`S${String(state.sortie).padStart(2, '0')}  ${state.ladderLabel}`, 372, y + 62);

@@ -3,7 +3,7 @@
 
 export const FRONTS = [
   { phase: 1, name: 'OUTER BAND', wallNm: 4.2, gust: 0, clock: 118, sky: '#2b5d6a', sun: 0.55 },
-  { phase: 2, name: 'SQUALL BAND', wallNm: 3.4, gust: 0, clock: 92, sky: '#1d3f4f', sun: 0.3 },
+  { phase: 2, name: 'STORM BAND', wallNm: 3.4, gust: 0, clock: 92, sky: '#1d3f4f', sun: 0.3 },
   { phase: 3, name: 'WALL', wallNm: 2.8, gust: 0, clock: 4.8, sky: '#12283a', sun: 0.08 }
 ];
 

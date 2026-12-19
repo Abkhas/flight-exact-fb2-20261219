@@ -1,4 +1,4 @@
-// SQUALL LINE: the page's entry point. It owns the canvas, the frame clock and the four
+// LAST LANTERN AIRLIFT: the page's entry point. It owns the canvas, the frame clock and the four
 // screens (title, flight, turnaround, debrief); the world steps in fixed slices and the
 // HUD only reads what the world says.
 
@@ -39,7 +39,7 @@ if (shotName) {
   };
   if (document.fonts?.ready) document.fonts.ready.then(draw);
   else draw();
-  window.__squallReady = true;
+  window.__lanternReady = true;
 } else {
   start();
 }
@@ -304,7 +304,7 @@ function draw(state, dt) {
       damage: w.airframe,
       feats,
       featsText: `${done.done}/${done.total}`,
-      radio: radioLine(w.radio) || 'Hanh: Copy, Squall Line.',
+      radio: radioLine(w.radio) || 'Hanh: Copy, Last Lantern.',
       who: 'HANH',
       buttons: [{ key: 'R', label: 'FLY AGAIN' }, { key: 'ENTER', label: 'NEXT SORTIE' }, { key: 'S', label: 'SAVE' }, { key: 'ESC', label: 'TITLE' }],
       seed: state.seed,

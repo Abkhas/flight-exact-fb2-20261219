@@ -151,7 +151,7 @@ export function stageCover(seed) {
       rescuedTotal: 9,
       refits: 3,
       refitMax: 18,
-      radio: 'Hanh: Last light, Squall Line. Everyone home.',
+      radio: 'Hanh: Last light, Last Lantern. Everyone home.',
       who: 'HANH',
       seed
     }
@@ -229,7 +229,7 @@ export function stageCockpit(seed) {
       rescuedTotal: 9,
       refits: 1,
       refitMax: 18,
-      radio: 'Hanh: Downdraught on the lane, Squall Line. Wave off if it bites.',
+      radio: 'Hanh: Downdraught on the lane, Last Lantern. Wave off if it bites.',
       who: 'HANH',
       seed
     },
@@ -331,7 +331,7 @@ export function stageDebrief(seed) {
       damage: 55,
       feats,
       featsText: '7/20',
-      radio: 'Hanh: Nine aboard, Squall Line. The bay is yours.',
+      radio: 'Hanh: Nine aboard, Last Lantern. The bay is yours.',
       who: 'HANH',
       buttons: [
         { key: 'R', label: 'FLY AGAIN' },

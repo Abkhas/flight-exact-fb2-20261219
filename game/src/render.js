@@ -65,7 +65,7 @@ export function drawWall(ctx, cam, front, time, seed) {
   ctx.closePath();
   ctx.fill();
 
-  // A paler rim where the rain starts, so the edge reads as a squall line.
+  // A paler rim where the rain starts, so the edge reads as a storm wall.
   ctx.save();
   ctx.strokeStyle = 'rgba(190,210,214,0.28)';
   ctx.lineWidth = 2;

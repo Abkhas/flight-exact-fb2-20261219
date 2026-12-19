@@ -1,7 +1,7 @@
 // Save slots: three places on the ramp wall, kept in localStorage. A slot holds the best
 // score, the sortie reached and the seed, so a run can be picked up where it stopped.
 
-const KEY = 'squall-line-slots/1';
+const KEY = 'last-lantern-slots/1';
 
 export function createSlots() {
   let stored = null;

@@ -2,12 +2,12 @@
 // and the panel shows the one being said.
 
 const LINES = {
-  start: ['Hanh: Squall Line, the bay is going dark. Nine on the board.', 'You: Copy, Hanh. First pier lit.'],
+  start: ['Hanh: Last Lantern, the bay is going dark. Nine on the board.', 'You: Copy, Hanh. First pier lit.'],
   ring: ['Hanh: Lane is lit, keep her centred.', 'You: Threading.'],
-  lift: ['Pier: She is aboard, she is aboard!', 'Hanh: Count her, Squall Line.'],
+  lift: ['Pier: She is aboard, she is aboard!', 'Hanh: Count her, Last Lantern.'],
   wall: ['Hanh: Wall at two point eight. She is closing.', 'You: Give me the ramp.'],
-  bingo: ['Hanh: Bingo, Squall Line. Turn her now.', 'You: Turning.'],
-  last: ['Hanh: Last light, Squall Line. Everyone home.', 'You: Everyone home.']
+  bingo: ['Hanh: Bingo, Last Lantern. Turn her now.', 'You: Turning.'],
+  last: ['Hanh: Last light, Last Lantern. Everyone home.', 'You: Everyone home.']
 };
 
 export function createRadio() {

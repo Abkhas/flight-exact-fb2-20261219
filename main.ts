@@ -1,4 +1,4 @@
-// SQUALL LINE's hand-in program (Node 22, standard library only). It copies the static
+// LAST LANTERN AIRLIFT's hand-in program (Node 22, standard library only). It copies the static
 // game and its screenshots to the output directory and writes dossier.json with the
 // vendored make.fun library. The game itself is game/index.html and its ES modules: no
 // build step, no network request, no library.

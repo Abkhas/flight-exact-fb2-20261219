@@ -241,7 +241,7 @@ export function drawCockpitGauges(ctx, state) {
   ctx.fillText('LINH HAI AU 07   ·   FINAL APPROACH   ·   RUNWAY 27', 24, 446);
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.amber;
-  ctx.fillText('SQUALL LINE', 1000, 446);
+  ctx.fillText('LAST LANTERN AIRLIFT', 1000, 446);
   ctx.restore();
 
   // Turn coordinator: the ball and the needle.

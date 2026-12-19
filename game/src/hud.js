@@ -83,7 +83,7 @@ export function drawTopBar(ctx, s) {
   // The boat's name plate.
   ctx.fillStyle = PALETTE.cream;
   ctx.font = `bold 22px ${FONT}`;
-  ctx.fillText('SQUALL LINE', 18, 30);
+  ctx.fillText('LAST LANTERN AIRLIFT', 18, 30);
   ctx.fillStyle = PALETTE.amber;
   ctx.font = `bold 10px ${FONT}`;
   ctx.letterSpacing = '2px';
@@ -312,9 +312,9 @@ export function drawTitleScreen(ctx, s) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 68px ${FONT}`;
-  ctx.letterSpacing = '6px';
-  ctx.fillText('SQUALL LINE', 512, 210);
+  ctx.font = `bold 54px ${FONT}`;
+  ctx.letterSpacing = '5px';
+  ctx.fillText('LAST LANTERN AIRLIFT', 512, 210);
   ctx.letterSpacing = '0px';
   ctx.fillStyle = PALETTE.amber;
   ctx.font = `bold 14px ${FONT}`;
