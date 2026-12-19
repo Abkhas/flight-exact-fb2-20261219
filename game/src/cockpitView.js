@@ -81,17 +81,25 @@ export function drawCockpitFrame(ctx, state, time) {
   }
 }
 
-export function drawChecklist(ctx, x, y, items) {
+export function drawChecklist(ctx, x, y, items, opts = {}) {
+  // The card the pilot clips to the sill. opts.size lets a shot read at a quarter scale.
+  const s = opts.size ?? 10;
+  const rowH = Math.round(s * 1.7);
   ctx.save();
+  ctx.font = `${s}px ${FONT_MONO}`;
+  let w = 0;
+  for (const it of items) w = Math.max(w, ctx.measureText(`${it.done ? 'OK ' : '.. '} ${it.text}`).width);
+  w = Math.round(Math.max(214, w + 34));
+  const titleH = Math.round(s * 2.2);
   ctx.fillStyle = 'rgba(246,232,200,0.92)';
-  ctx.fillRect(x, y, 214, 24 + items.length * 17);
+  ctx.fillRect(x, y, w, titleH + 8 + items.length * rowH);
   ctx.fillStyle = '#2c2415';
-  ctx.font = `bold 11px ${FONT}`;
-  ctx.fillText('FINAL APPROACH', x + 10, y + 16);
-  ctx.font = `10px ${FONT_MONO}`;
+  ctx.font = `bold ${Math.round(s * 1.1)}px ${FONT}`;
+  ctx.fillText('FINAL APPROACH', x + 10, y + Math.round(s * 1.5));
+  ctx.font = `${s}px ${FONT_MONO}`;
   items.forEach((it, i) => {
     ctx.fillStyle = it.done ? '#2f6b3a' : '#6b5230';
-    ctx.fillText(`${it.done ? 'OK ' : '.. '} ${it.text}`, x + 10, y + 32 + i * 17);
+    ctx.fillText(`${it.done ? 'OK ' : '.. '} ${it.text}`, x + 10, y + titleH + 6 + i * rowH);
   });
   ctx.restore();
 }

@@ -302,6 +302,107 @@ export function drawLadderBadge(ctx, x, y, s) {
   ctx.restore();
 }
 
+export function drawForkPlaque(ctx, s, y = 396) {
+  // One giant plate, low in the world: the two priced decisions, numbered, each with the
+  // points it costs and the sortie it costs. Built to read at a quarter size.
+  const options = s.options ?? [];
+  const w = 672;
+  const x = (W - w) / 2;
+  const rowH = 88;
+  const h = options.length * rowH + 20;
+  ctx.save();
+  ctx.fillStyle = 'rgba(7,17,26,0.94)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.strokeStyle = 'rgba(242,163,60,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+    ctx.moveTo(cx + dx * 12, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * 12);
+  }
+  ctx.stroke();
+
+  options.forEach((o, i) => {
+    const ry = y + 10 + i * rowH;
+    const picked = s.pick === i;
+    // The number: a brass tab, big enough to survive a thumbnail.
+    ctx.fillStyle = picked ? PALETTE.amber : 'rgba(201,163,92,0.22)';
+    ctx.fillRect(x + 16, ry + 8, 56, 56);
+    ctx.strokeStyle = PALETTE.amber;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 16.5, ry + 8.5, 55, 55);
+    ctx.fillStyle = picked ? PALETTE.ink : PALETTE.cream;
+    ctx.font = `bold 40px ${FONT_MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(String(o.n), x + 44, ry + 50);
+
+    // The decision.
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = `bold 34px ${FONT}`;
+    ctx.fillText(o.title, x + 88, ry + 44);
+
+    // The cost, right, in points.
+    ctx.textAlign = 'right';
+    ctx.fillStyle = PALETTE.redLight;
+    ctx.font = `bold 38px ${FONT_MONO}`;
+    ctx.fillText(`${o.price}`, x + w - 96, ry + 44);
+    ctx.fillStyle = PALETTE.amber;
+    ctx.font = `bold 16px ${FONT}`;
+    ctx.fillText('PTS', x + w - 20, ry + 43);
+
+    // The loss: what it costs in the sortie, in the game's own words.
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = `bold 19px ${FONT}`;
+    ctx.fillText(String(o.text).toUpperCase(), x + 88, ry + 72);
+
+    if (i < options.length - 1) {
+      ctx.fillStyle = 'rgba(201,163,92,0.3)';
+      ctx.fillRect(x + 16, ry + rowH - 2, w - 32, 1);
+    }
+  });
+  ctx.restore();
+}
+
+export function drawCountsStrip(ctx, counts) {
+  // The sheet's counts, in one band along the foot of the frame.
+  const parts = counts.map(([value, name]) => [`${value} ${name}`, name]);
+  ctx.save();
+  ctx.font = `bold 24px ${FONT}`;
+  const dot = 16;
+  let total = 0;
+  parts.forEach(([text], i) => {
+    total += ctx.measureText(text).width;
+    if (i < parts.length - 1) total += dot;
+  });
+  let x = (W - total) / 2;
+  ctx.fillStyle = 'rgba(5,12,20,0.9)';
+  ctx.fillRect(0, H - 30, W, 30);
+  ctx.strokeStyle = 'rgba(201,163,92,0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, H - 29.5);
+  ctx.lineTo(W, H - 29.5);
+  ctx.stroke();
+  ctx.textAlign = 'left';
+  parts.forEach(([text], i) => {
+    ctx.fillStyle = PALETTE.cream;
+    ctx.fillText(text, x, H - 10);
+    x += ctx.measureText(text).width;
+    if (i < parts.length - 1) {
+      ctx.fillStyle = PALETTE.amber;
+      ctx.fillText('·', x + dot / 2 - 3, H - 10);
+      x += dot;
+    }
+  });
+  ctx.restore();
+}
+
 export function drawTitleScreen(ctx, s) {
   const g = ctx.createRadialGradient(512, 300, 60, 512, 340, 760);
   g.addColorStop(0, 'rgba(6,14,24,0.25)');
@@ -357,109 +458,109 @@ export function drawTitleScreen(ctx, s) {
 }
 
 export function drawTurnaroundScreen(ctx, s) {
-  // Dim the ramp, then the board.
-  ctx.fillStyle = 'rgba(4,10,16,0.55)';
-  ctx.fillRect(0, 0, W, H);
+  // The ramp stays in frame: a band of shade behind the board, not a black sheet.
+  const shade = ctx.createLinearGradient(0, 0, 0, 430);
+  shade.addColorStop(0, 'rgba(4,10,16,0.88)');
+  shade.addColorStop(1, 'rgba(4,10,16,0.55)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, 430);
 
   ctx.save();
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 30px ${FONT}`;
-  ctx.fillText('TURNAROUND', 36, 62);
+  ctx.font = `bold 40px ${FONT}`;
+  ctx.fillText('TURNAROUND', 40, 56);
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = `bold 12px ${FONT}`;
+  ctx.font = `bold 17px ${FONT}`;
   ctx.letterSpacing = '2px';
-  ctx.fillText('PICK 1 OF 3', 38, 84);
+  ctx.fillText('PICK 1 OF 3', 42, 84);
   ctx.letterSpacing = '0px';
 
   // The clock and the board.
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 34px ${FONT_MONO}`;
-  ctx.fillText(`${s.minutes} MIN`, W - 36, 62);
+  ctx.font = `bold 44px ${FONT_MONO}`;
+  ctx.fillText(`${s.minutes} MIN`, W - 40, 56);
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = `bold 12px ${FONT}`;
-  ctx.fillText(`BOARD ${s.board}   NEXT ${s.next}`, W - 36, 84);
+  ctx.font = `bold 17px ${FONT}`;
+  ctx.fillText(`BOARD ${s.board}   NEXT ${s.next}`, W - 40, 84);
   ctx.textAlign = 'left';
 
-  // Three cards.
-  const cw = 288;
+  // Three cards, each priced in points and in clock.
+  const cw = 300;
   s.cards.forEach((card, i) => {
-    const x = 36 + i * (cw + 26);
+    const x = 40 + i * (cw + 22);
     const y = 104;
-    panel(ctx, x, y, cw, 196, { fill: 'rgba(10,24,36,0.96)', edge: i === s.pick ? PALETTE.amber : 'rgba(201,163,92,0.5)' });
+    panel(ctx, x, y, cw, 196, { fill: 'rgba(10,24,36,0.97)', edge: i === s.pick ? PALETTE.amber : 'rgba(201,163,92,0.5)' });
     if (i === s.pick) {
       ctx.strokeStyle = PALETTE.amber;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + 1, y + 1, cw - 2, 194);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 1.5, y + 1.5, cw - 3, 193);
     }
-    ctx.fillStyle = PALETTE.amber;
-    ctx.font = `bold 11px ${FONT_MONO}`;
-    ctx.fillText(`${i + 1}`, x + 14, y + 22);
+    ctx.fillStyle = i === s.pick ? PALETTE.amber : 'rgba(201,163,92,0.25)';
+    ctx.fillRect(x + 14, y + 14, 40, 40);
+    ctx.fillStyle = i === s.pick ? PALETTE.ink : PALETTE.cream;
+    ctx.font = `bold 30px ${FONT_MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${i + 1}`, x + 34, y + 44);
+    ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.cream;
-    ctx.font = `bold 24px ${FONT}`;
-    ctx.fillText(card.title, x + 38, y + 28);
+    ctx.font = `bold 32px ${FONT}`;
+    ctx.fillText(card.title, x + 64, y + 44);
     ctx.fillStyle = PALETTE.muted;
-    ctx.font = `11px ${FONT}`;
-    ctx.fillText(card.sub, x + 14, y + 48);
+    ctx.font = `bold 16px ${FONT}`;
+    ctx.fillText(card.sub, x + 14, y + 76);
 
     // From -> to.
     ctx.fillStyle = PALETTE.cream;
-    ctx.font = `bold 30px ${FONT_MONO}`;
-    ctx.fillText(String(card.from), x + 14, y + 92);
+    ctx.font = `bold 40px ${FONT_MONO}`;
+    ctx.fillText(String(card.from), x + 14, y + 130);
     ctx.fillStyle = PALETTE.amber;
-    ctx.font = `bold 22px ${FONT_MONO}`;
-    ctx.fillText('→', x + 96, y + 90);
+    ctx.font = `bold 30px ${FONT_MONO}`;
+    ctx.fillText('→', x + 118, y + 128);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = `bold 40px ${FONT_MONO}`;
+    ctx.fillText(String(card.to), x + 156, y + 130);
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = `bold 13px ${FONT}`;
+    ctx.fillText(card.unit, x + 14, y + 150);
+
+    // Cost and loss: points off the score, minutes off the clock.
+    ctx.fillStyle = PALETTE.redLight;
+    ctx.font = `bold 30px ${FONT_MONO}`;
+    ctx.fillText(`${card.price}`, x + 14, y + 184);
+    ctx.fillStyle = PALETTE.amber;
+    ctx.font = `bold 14px ${FONT}`;
+    ctx.fillText('PTS', x + 80, y + 183);
     ctx.fillStyle = PALETTE.cream;
     ctx.font = `bold 30px ${FONT_MONO}`;
-    ctx.fillText(String(card.to), x + 130, y + 92);
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = `10px ${FONT}`;
-    ctx.fillText(card.unit, x + 14, y + 106);
-
-    // Price and minutes.
-    ctx.fillStyle = PALETTE.cream;
-    ctx.font = `bold 15px ${FONT_MONO}`;
-    ctx.fillText(`${card.price} MIN`, x + 14, y + 134);
+    ctx.fillText(`${card.minutes}`, x + 136, y + 184);
     ctx.fillStyle = PALETTE.amber;
-    ctx.font = `11px ${FONT}`;
-    ctx.fillText('score', x + 86, y + 134);
-
-    // The mechanic.
-    ctx.fillStyle = 'rgba(246,232,200,0.1)';
-    ctx.fillRect(x + 14, y + 146, cw - 28, 1);
-    ctx.fillStyle = PALETTE.amber;
-    ctx.font = `bold 11px ${FONT}`;
-    ctx.fillText(card.crew.name.toUpperCase(), x + 14, y + 166);
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = `italic 11px ${FONT}`;
-    ctx.fillText(`"${card.crew.line}"`, x + 14, y + 184);
+    ctx.font = `bold 14px ${FONT}`;
+    ctx.fillText('MIN', x + 202, y + 183);
   });
 
   // Boat state under the cards.
-  panel(ctx, 36, 314, 928, 78, { fill: 'rgba(8,20,30,0.92)' });
+  panel(ctx, 40, 314, 944, 66, { fill: 'rgba(8,20,30,0.95)' });
   const stats = [
     ['AIRFRAME', `${s.airframe}`],
     ['FLOATS', `${s.float}`],
     ['ENGINE', `${s.engine}`],
-    ['FUEL', `${s.fuelPercent}%  ${s.fuelKg} KG`],
+    ['FUEL', `${s.fuelPercent}%  ${s.fuelKg}KG`],
     ['REFITS', `${s.refits}/${s.refitMax}`],
-    ['CREW ABOARD', `${s.rescued}/9`]
+    ['CREW', `${s.rescued}/9`]
   ];
   stats.forEach(([k, v], i) => {
-    const x = 60 + i * 150;
-    label(ctx, k, x, 336, { size: 9, color: PALETTE.muted, spacing: 1.4 });
+    const x = 64 + i * 157;
+    label(ctx, k, x, 334, { size: 12, color: PALETTE.muted, spacing: 1.4 });
     ctx.fillStyle = PALETTE.cream;
-    ctx.font = `bold 20px ${FONT_MONO}`;
-    ctx.fillText(v, x, 362);
+    ctx.font = `bold 26px ${FONT_MONO}`;
+    ctx.fillText(v, x, 366);
   });
 
   // Key strip.
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = `bold 12px ${FONT}`;
-  ctx.fillText('1/2/3 PICK      ENTER CONFIRM      S SAVE      ESC BACK', 36, 416);
-  ctx.fillStyle = PALETTE.muted;
-  ctx.font = `12px ${FONT}`;
-  ctx.fillText('The clock is the price. Refit while the kettle boils.', 36, 438);
+  ctx.font = `bold 20px ${FONT}`;
+  ctx.fillText('1/2/3 PICK      ENTER CONFIRM      S SAVE      ESC BACK', 40, 406);
   ctx.restore();
 }
 
@@ -471,27 +572,27 @@ export function drawDebriefScreen(ctx, s) {
 
   ctx.save();
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 34px ${FONT}`;
-  ctx.fillText(s.headline, 54, 72);
+  ctx.font = `bold 44px ${FONT}`;
+  ctx.fillText(s.headline, 54, 74);
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = `bold 12px ${FONT}`;
+  ctx.font = `bold 18px ${FONT}`;
   ctx.letterSpacing = '2px';
-  ctx.fillText(s.subline, 55, 94);
+  ctx.fillText(s.subline, 55, 100);
   ctx.letterSpacing = '0px';
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 30px ${FONT_MONO}`;
-  ctx.fillText(String(s.score), 966, 70);
+  ctx.font = `bold 42px ${FONT_MONO}`;
+  ctx.fillText(String(s.score), 966, 74);
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = `10px ${FONT}`;
-  ctx.fillText('SCORE', 966, 86);
+  ctx.font = `bold 14px ${FONT}`;
+  ctx.fillText('SCORE', 966, 96);
   ctx.textAlign = 'left';
 
   // The touchdown graph: sink rate against time, graded.
   const gx = 54;
-  const gy = 120;
+  const gy = 124;
   const gw = 400;
-  const gh = 170;
+  const gh = 150;
   ctx.fillStyle = 'rgba(5,13,20,0.9)';
   ctx.fillRect(gx, gy, gw, gh);
   ctx.strokeStyle = 'rgba(157,180,189,0.25)';
@@ -534,14 +635,14 @@ export function drawDebriefScreen(ctx, s) {
   const lx = 486;
   label(ctx, 'LAST TOUCHDOWN', lx, gy - 6, { size: 10, spacing: 1.4 });
   ctx.fillStyle = PALETTE.green;
-  ctx.font = `bold 34px ${FONT}`;
-  ctx.fillText(s.grade, lx, gy + 30);
+  ctx.font = `bold 48px ${FONT}`;
+  ctx.fillText(s.grade, lx, gy + 36);
   ctx.fillStyle = PALETTE.cream;
-  ctx.font = `bold 13px ${FONT_MONO}`;
-  ctx.fillText(`SINK ${s.sink} FPM   SPEED ${s.touchSpeed} KT`, lx, gy + 54);
+  ctx.font = `bold 16px ${FONT_MONO}`;
+  ctx.fillText(`SINK ${s.sink} FPM   SPEED ${s.touchSpeed} KT`, lx, gy + 62);
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = `bold 12px ${FONT_MONO}`;
-  ctx.fillText(`RECORDER ${s.code}`, lx, gy + 76);
+  ctx.font = `bold 14px ${FONT_MONO}`;
+  ctx.fillText(`RECORDER ${s.code}`, lx, gy + 84);
 
   // The four bars: rings, clean, fuel, damage.
   const rows = [
@@ -551,7 +652,7 @@ export function drawDebriefScreen(ctx, s) {
     ['DAMAGE', s.damage, 100]
   ];
   rows.forEach(([name, v, max], i) => {
-    const ry = gy + 104 + i * 22;
+    const ry = gy + 100 + i * 20;
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `10px ${FONT}`;
     ctx.fillText(name, lx, ry + 8);
@@ -566,16 +667,16 @@ export function drawDebriefScreen(ctx, s) {
   // Feats.
   ctx.fillStyle = PALETTE.amber;
   ctx.font = `bold 10px ${FONT}`;
-  ctx.fillText('FEATS', 54, 294);
+  ctx.fillText('FEATS', 54, 300);
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cream;
   ctx.font = `bold 13px ${FONT_MONO}`;
-  ctx.fillText(s.featsText, 454, 294);
+  ctx.fillText(s.featsText, 454, 300);
   ctx.textAlign = 'left';
   const feats = s.feats;
   feats.forEach((f, i) => {
     const fx = 54 + (i % 10) * 88;
-    const fy = 306 + Math.floor(i / 10) * 32;
+    const fy = 312 + Math.floor(i / 10) * 32;
     ctx.fillStyle = f.earned ? PALETTE.amber : 'rgba(157,180,189,0.2)';
     ctx.fillRect(fx, fy, 80, 8);
     ctx.fillStyle = f.earned ? PALETTE.cream : 'rgba(157,180,189,0.45)';

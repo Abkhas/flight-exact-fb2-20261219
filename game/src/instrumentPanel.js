@@ -56,9 +56,28 @@ export function drawInstrumentStrip(ctx, state, y = 548) {
   ctx.fillRect(670, y + 12, 342, 30);
   ctx.strokeStyle = 'rgba(242,163,60,0.35)';
   ctx.strokeRect(670.5, y + 12.5, 341, 29);
-  ctx.fillStyle = PALETTE.amber;
-  ctx.font = `italic 11px ${FONT}`;
-  ctx.fillText(`"${state.radio}"`, 680, y + 31);
+  if (state.fork) {
+    // A priced decision is open: the slot shows the two prices, not the tower.
+    ctx.font = `bold 12px ${FONT}`;
+    let fx = 680;
+    state.fork.forEach((o, i) => {
+      if (i > 0) {
+        ctx.fillStyle = PALETTE.muted;
+        ctx.fillText('|', fx + 6, y + 31);
+        fx += 20;
+      }
+      ctx.fillStyle = PALETTE.amber;
+      ctx.fillText(`${o.n} ${o.title}`, fx, y + 31);
+      fx += ctx.measureText(`${o.n} ${o.title}`).width + 6;
+      ctx.fillStyle = PALETTE.redLight;
+      ctx.fillText(`${o.price}`, fx, y + 31);
+      fx += ctx.measureText(`${o.price}`).width + 16;
+    });
+  } else {
+    ctx.fillStyle = PALETTE.amber;
+    ctx.font = `italic 11px ${FONT}`;
+    ctx.fillText(`"${state.radio}"`, 680, y + 31);
+  }
 
   // Key strip.
   ctx.fillStyle = '#0a1116';

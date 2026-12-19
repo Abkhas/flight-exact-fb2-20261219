@@ -10,6 +10,7 @@ import { drawTopBar, drawMissionStrip, drawGoals, drawSystems, drawRadioBox, dra
 import { drawInstrumentStrip } from './instrumentPanel.js';
 import { drawCockpitFrame, drawChecklist, drawCockpitGauges, drawLaneRing, drawGoAround, drawDowndraught } from './cockpitView.js';
 import { goalsDone } from './missionGoals.js';
+import { forkCards } from './sortieDecisions.js';
 import { featsDone, featBars } from './featLedger.js';
 import { turnaroundState } from './turnaroundEconomy.js';
 import { radioLine, radioWho } from './radioScript.js';
@@ -332,6 +333,7 @@ function draw(state, dt) {
       flaps: w.flight.flaps,
       fuelLow: w.fuelPercent < 15,
       wallNear: w.front.wall > 0.85,
+      fork: forkLive(w),
       ladderLabel: `${world_ladder(w)}`,
       rings: w.lane.next,
       clean: w.ladder.streak,
@@ -382,6 +384,15 @@ function draw(state, dt) {
   }
 }
 
+// The two priced decisions, when one of them is open: low fuel or a hard downdraught.
+function forkLive(w) {
+  const sink = -w.flight.verticalFpm;
+  if (w.fuelPercent <= 18 || sink > 200) {
+    return forkCards({ fuelPercent: w.fuelPercent, score: w.score.total, sinkFpm: sink });
+  }
+  return null;
+}
+
 function world_ladder(w) {
   return `${w.ladder.label} x${[1, 2, 4, 8][w.ladder.grade]}`;
 }
@@ -425,6 +436,6 @@ function drawChart(ctx, w) {
 
 function drawTurnaroundScene(ctx, state, dusk) {
   const w = state.world;
-  drawScene(ctx, w, state.cam, { time: state.time, dusk: 0.55, sun: 0.28, boat: false, rain: 0.2 });
+  drawScene(ctx, w, state.cam, { time: state.time, dusk: 0.55, sun: 0.28, boatScale: 1.4, rain: 0.2 });
   drawVignette(ctx);
 }

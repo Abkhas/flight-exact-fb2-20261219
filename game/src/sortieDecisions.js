@@ -23,6 +23,17 @@ export function decisionLog(state) {
   return state.decisions ?? [];
 }
 
+// The fork as the plaque shows it: the two priced cards, numbered, with what each one
+// costs in points and what it costs in the sortie.
+export function forkCards(state) {
+  const b = bingoCard(state);
+  const g = goAroundCard(state);
+  return [
+    { n: 1, title: b.title, price: b.price, text: b.text, key: b.key },
+    { n: 2, title: g.title, price: g.price, text: g.text, key: g.key }
+  ];
+}
+
 export function takeDecision(state, name, price) {
   state.decisions.push({ name, price });
   state.score = Math.max(0, state.score + price);

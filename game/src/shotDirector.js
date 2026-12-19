@@ -12,6 +12,7 @@ import { createFeats, earn } from './featLedger.js';
 import { frontState } from './stormFronts.js';
 import { seaStateFor } from './seaState.js';
 import { CREW } from './mechanicCrew.js';
+import { forkCards } from './sortieDecisions.js';
 
 // A point in the boat's own frame: d metres ahead along the heading, l metres to the right.
 function inFrame(f, d, l) {
@@ -96,14 +97,31 @@ export function stageCover(seed) {
   world.front.name = 'WALL';
   world.sea = seaStateFor(32, 9);
   world.gust = 32;
-  stageBay(world, { lighthouseX: 190, lightD: 760, pierBase: 620, pierStep: 120, junkBase: 430, junkStep: 140, villageD: 980, villageX: -230 });
+  stageBay(world, { lighthouseX: 300, lightD: 620, pierBase: 430, pierStep: 96, junkBase: 250, junkStep: 110, villageD: 900, villageX: -300 });
+  // Two piers close on either bow, the rest along the horizon: lit water either side.
+  world.bay.piers.forEach((pier, i) => {
+    const near = i < 2;
+    const d = near ? 140 + i * 70 : 380 + ((i - 2) % 4) * 130;
+    const l = near ? (i === 0 ? -320 : 350) : -430 + ((i * 7) % 5) * 215;
+    const p = inFrame(f, d, l);
+    pier.x = p.x;
+    pier.z = p.z;
+  });
+  world.bay.junks.forEach((junk, i) => {
+    const near = i < 3;
+    const d = near ? 120 + i * 70 : 300 + (i % 4) * 150;
+    const l = near ? (i % 2 === 0 ? 240 : -250) : 320 - ((i * 3) % 4) * 210;
+    const p = inFrame(f, d, l);
+    junk.x = p.x;
+    junk.z = p.z;
+  });
   stageLane(world, 12, 2);
   const nextRing = world.lane.rings[world.lane.next];
-  const rp = inFrame(f, 300, 8);
+  const rp = inFrame(f, 520, 175);
   nextRing.x = rp.x;
   nextRing.z = rp.z;
-  nextRing.alt = 150;
-  nextRing.radius = 66;
+  nextRing.alt = 198;
+  nextRing.radius = 92;
   world.lane.rings[world.lane.next + 1].threaded = true;
   world.bay.piers[8].lit = true;
 
@@ -118,7 +136,8 @@ export function stageCover(seed) {
   return {
     world,
     cam,
-    boat: { x: 470, y: 424, scale: 1.6 },
+    boat: { x: 512, y: 244, scale: 1.95 },
+    fork: forkCards({ fuelPercent: 12, score: 211450, sinkFpm: 276 }),
     time: 6.4,
     hud: {
       speed: 93,

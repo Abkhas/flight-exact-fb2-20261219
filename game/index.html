@@ -8,9 +8,8 @@
 <style>
   html, body { margin: 0; height: 100%; background: #050a10; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
-  #view { width: 1024px; height: 640px; display: block; image-rendering: auto; box-shadow: 0 0 60px rgba(0,0,0,0.8); }
-  @media (max-height: 700px) { #view { width: 819px; height: 512px; } }
-  @media (max-height: 560px) { #view { width: 614px; height: 384px; } }
+  /* 16:10, always filling the window: at 1024x640 the frame is the view, edge to edge. */
+  #view { width: min(100vw, 160vh); height: min(100vh, 62.5vw); display: block; image-rendering: auto; }
 </style>
 </head>
 <body>
