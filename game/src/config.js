@@ -54,11 +54,11 @@ export const FEATS = [
   'No go-around', 'One refit only', 'Last light', 'Radio answered', 'Typhoon beaten'
 ];
 
+// The strip under the flight shows only the keys the flight answers to.
 export const KEYS = [
   ['W/S', 'THROTTLE'], ['A/D', 'TURN'], ['R/F', 'TRIM'], ['SPACE', 'FLAPS'],
-  ['1/2', 'CAMERA'], ['1/2/3', 'PICK'], ['C', 'CHART'], ['G', 'GEAR'],
-  ['L', 'LADDER'], ['B', 'BINGO'], ['M', 'RADIO'], ['P', 'PAUSE'],
-  ['ENTER', 'CONFIRM'], ['R', 'RESTART'], ['S', 'SAVE'], ['ESC', 'BACK']
+  ['G', 'GEAR'], ['C', 'CHART'], ['1/2', 'CAMERA'], ['P', 'PAUSE'],
+  ['B', 'BINGO'], ['X', 'WAVE OFF']
 ];
 
 export const LADDER = [

@@ -44,7 +44,7 @@ function drawCoverShot(ctx, stage) {
     rain: 0.35,
     wave: true
   });
-  drawVignette(ctx);
+  drawVignette(ctx, 0.36);
 
   // Small HUD: the top plate only.
   drawTopBar(ctx, hud);
@@ -83,7 +83,7 @@ function drawCockpitShot(ctx, stage) {
     { text: 'SPEED 74 KT', done: false },
     { text: 'DOWNDRAUGHT -276', done: false }
   ], { size: 15 });
-  drawGoAround(ctx, 24, 372, stage.goAroundFpm, '-260');
+  drawGoAround(ctx, 24, 372, stage.goAroundFpm, stage.goAround);
   drawDowndraught(ctx, 858, 300, stage.sinkFpm);
 
   drawTopBar(ctx, hud);

@@ -304,11 +304,11 @@ export function drawLadderBadge(ctx, x, y, s) {
 
 export function drawForkPlaque(ctx, s, y = 396) {
   // One giant plate, low in the world: the two priced decisions, numbered, each with the
-  // points it costs and the sortie it costs. Built to read at a quarter size.
+  // points it costs and the boat it costs. Built to read at a quarter size.
   const options = s.options ?? [];
   const w = 672;
   const x = (W - w) / 2;
-  const rowH = 88;
+  const rowH = 92;
   const h = options.length * rowH + 20;
   ctx.save();
   ctx.fillStyle = 'rgba(7,17,26,0.94)';
@@ -345,21 +345,41 @@ export function drawForkPlaque(ctx, s, y = 396) {
     ctx.fillStyle = PALETTE.cream;
     ctx.font = `bold 34px ${FONT}`;
     ctx.fillText(o.title, x + 88, ry + 44);
+    const tw = ctx.measureText(o.title).width;
+
+    // The key that takes it, right after the word.
+    if (o.key) {
+      const kw = Math.max(24, ctx.measureText(o.key).width + 16);
+      ctx.fillStyle = 'rgba(201,163,92,0.28)';
+      ctx.fillRect(x + 100 + tw, ry + 22, kw, 24);
+      ctx.strokeStyle = 'rgba(242,163,60,0.6)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 100.5 + tw, ry + 22.5, kw - 1, 23);
+      ctx.fillStyle = PALETTE.amber;
+      ctx.font = `bold 15px ${FONT_MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(o.key, x + 100 + tw + kw / 2, ry + 39);
+      ctx.textAlign = 'left';
+    }
 
     // The cost, right, in points.
     ctx.textAlign = 'right';
     ctx.fillStyle = PALETTE.redLight;
-    ctx.font = `bold 38px ${FONT_MONO}`;
+    ctx.font = `bold 40px ${FONT_MONO}`;
     ctx.fillText(`${o.price}`, x + w - 96, ry + 44);
     ctx.fillStyle = PALETTE.amber;
     ctx.font = `bold 16px ${FONT}`;
     ctx.fillText('PTS', x + w - 20, ry + 43);
 
-    // The loss: what it costs in the sortie, in the game's own words.
+    // The loss line: the HUD's own numbers, before and after, and what it risks.
     ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = `bold 19px ${FONT}`;
-    ctx.fillText(String(o.text).toUpperCase(), x + 88, ry + 72);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.font = `bold 22px ${FONT_MONO}`;
+    ctx.fillText(String(o.loss ?? o.text ?? '').toUpperCase(), x + 88, ry + 76);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = o.fatal ? PALETTE.redLight : PALETTE.amber;
+    ctx.font = `bold 18px ${FONT}`;
+    ctx.fillText(String(o.verdict ?? '').toUpperCase(), x + w - 20, ry + 75);
 
     if (i < options.length - 1) {
       ctx.fillStyle = 'rgba(201,163,92,0.3)';
@@ -434,7 +454,7 @@ export function drawTitleScreen(ctx, s) {
   ctx.fillStyle = PALETTE.cream;
   ctx.font = `12px ${FONT_MONO}`;
   const left = ['W/S  THROTTLE', 'A/D  TURN', 'R/F  TRIM', 'SPACE  FLAPS', 'G  GEAR'];
-  const right = ['C  CHART', 'B  BINGO', 'L  LADDER', 'M  RADIO', '1/2  CAMERA'];
+  const right = ['C  CHART', 'B  BINGO', 'X  WAVE OFF', '1/2  CAMERA', 'P  PAUSE'];
   left.forEach((t, i) => ctx.fillText(t, 252, 350 + i * 20));
   right.forEach((t, i) => ctx.fillText(t, 470, 350 + i * 20));
   ctx.fillStyle = PALETTE.amber;

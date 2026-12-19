@@ -3,14 +3,14 @@
 // HUD only reads what the world says.
 
 import { VIEW, STEP, MAX_FRAME, PALETTE, FONT, FONT_MONO, SORTIES, KEYS } from './config.js';
-import { createWorld, beginSortie, stepWorld, advanceStage, takeCard, nextFromTurnaround, EVENT_RING, EVENT_LIFT, EVENT_LAND } from './world.js';
+import { createWorld, beginSortie, stepWorld, advanceStage, takeCard, nextFromTurnaround, callBingo, waveOff, EVENT_RING, EVENT_LIFT, EVENT_LAND } from './world.js';
 import { createCamera, chaseTo, cockpitTo } from './chaseCamera.js';
 import { drawScene, drawVignette } from './render.js';
 import { drawTopBar, drawMissionStrip, drawGoals, drawSystems, drawRadioBox, drawLadderBadge, drawTitleScreen, drawTurnaroundScreen, drawDebriefScreen, drawPauseScreen } from './hud.js';
 import { drawInstrumentStrip } from './instrumentPanel.js';
 import { drawCockpitFrame, drawChecklist, drawCockpitGauges, drawLaneRing, drawGoAround, drawDowndraught } from './cockpitView.js';
 import { goalsDone } from './missionGoals.js';
-import { forkCards } from './sortieDecisions.js';
+import { forkCards, patternFuel } from './sortieDecisions.js';
 import { featsDone, featBars } from './featLedger.js';
 import { turnaroundState } from './turnaroundEconomy.js';
 import { radioLine, radioWho } from './radioScript.js';
@@ -67,6 +67,8 @@ function start() {
   beginSortie(state.world, 0);
   chaseTo(state.cam, state.world.flight, 1, 0);
   attachInput(state.input, window);
+  // The page's own state, so a play-through can be read back without guessing.
+  window.__lantern = state;
 
   const unlock = () => {
     startSound(state.sound);
@@ -116,10 +118,37 @@ function update(state, dt) {
     if (pressed(input, 'two')) state.camera = 1;
     if (pressed(input, 'chart')) state.chart = !state.chart;
     if (pressed(input, 'bingo')) {
-      state.world.score.total = Math.max(0, state.world.score.total - Math.round(state.world.score.total * 0.08));
-      state.world.bingo = true;
-      state.note = 'BINGO called - turning for the ramp';
-      state.noteTime = 3;
+      // BINGO: a certain loss of points, the sortie kept, the ramp ahead.
+      const price = callBingo(state.world).decisions.at(-1)?.price ?? 0;
+      state.note = `BINGO ${price} PTS - TURNING FOR THE RAMP`;
+      state.noteTime = 3.4;
+      state.screen = 'turnaround';
+      state.pick = 0;
+      return;
+    }
+
+    if (pressed(input, 'goAround')) {
+      // GO AROUND: one pattern's fuel, four minutes of clock, the flare's points, and the
+      // chance she comes down dry. She has to be on the flare for it to mean anything.
+      const w = state.world;
+      if (w.flight.alt > 130) {
+        state.note = 'NOT ON THE FLARE - X IS FOR THE WAVE OFF';
+        state.noteTime = 2.4;
+        return;
+      }
+      const before = w.fuelPercent;
+      const spent = patternFuel(w.front.wall);
+      waveOff(w);
+      if (w.ending === 'fuel') {
+        state.note = `DRY - ${spent} KG GONE, THE BAY TOOK HER`;
+        state.noteTime = 4;
+        state.screen = 'debrief';
+      } else {
+        state.note = `WAVE OFF - ${spent} KG, ${before}% TO ${w.fuelPercent}%`;
+        state.noteTime = 3.4;
+        chaseTo(state.cam, w.flight, 1, 0);
+      }
+      return;
     }
 
     const controls = flightControls(input, state.world.flight);
@@ -138,22 +167,34 @@ function update(state, dt) {
       splashSound(state.sound, 0.8);
       const landing = w.recorder.rows[w.recorder.rows.length - 1];
       advanceStage(w);
-      if (w.stage === 1) {
+      // Stage two is over: the ramp. Otherwise she is up again for the second stage,
+      // hands off the trim and the gear, so she does not dive straight back in.
+      if (w.phase === 'turnaround') {
+        state.screen = 'turnaround';
+        state.pick = 0;
+      } else {
         w.phase = 'flight';
         w.flight.alt = 90;
         w.flight.speed = 84;
         w.flight.verticalFpm = 260;
+        w.flight.throttle = 0.62;
+        w.flight.trim = 0;
+        w.flight.flaps = 0;
+        w.flight.gear = 0;
+        w.flight.bank = 0;
         state.note = `TOUCHDOWN ${landing.grade} - stage 2`;
         state.noteTime = 3.2;
         chaseTo(state.cam, w.flight, 1, 0);
-      } else {
-        state.screen = 'turnaround';
-        state.pick = 0;
       }
     }
 
     if (w.phase === 'debrief') {
       state.screen = 'debrief';
+      state.note = '';
+    }
+    if (w.phase === 'bingo') {
+      state.screen = 'turnaround';
+      state.pick = 0;
       state.note = '';
     }
     return;
@@ -202,7 +243,7 @@ function update(state, dt) {
 }
 
 function landfall(world) {
-  const left = Math.max(0, world.sortie.clock - world.time / 60);
+  const left = Math.max(0, world.sortie.clock - (world.sortieTime ?? 0) / 60 - (world.clockDebt ?? 0));
   const m = Math.floor(left);
   const s = Math.floor((left - m) * 60);
   return { minutes: left, text: `${m}:${String(s).padStart(2, '0')}` };
@@ -388,7 +429,14 @@ function draw(state, dt) {
 function forkLive(w) {
   const sink = -w.flight.verticalFpm;
   if (w.fuelPercent <= 18 || sink > 200) {
-    return forkCards({ fuelPercent: w.fuelPercent, score: w.score.total, sinkFpm: sink });
+    return forkCards({
+      fuelKg: Math.round(w.fuel),
+      fuelPercent: w.fuelPercent,
+      score: w.score.total,
+      sinkFpm: sink,
+      ladderMult: [1, 2, 4, 8][w.ladder.grade],
+      wall: w.front.wall
+    });
   }
   return null;
 }

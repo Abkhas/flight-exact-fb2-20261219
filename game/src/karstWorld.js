@@ -58,6 +58,22 @@ export function drawKarst(ctx, cam, sun, time, seed, options) {
         const th = 4 + hash(seed + i * 5 + k) * 7;
         ctx.fillRect(tx, base - h * 0.99, 1.4, th);
       }
+      // A shrine lamp on the near towers: the rock is inhabited, and the sides of the
+      // frame carry light instead of empty air.
+      if (l === LAYERS.length - 1 && hash(seed + i * 41) > 0.52) {
+        const sx = x + w * (0.1 + hash(seed + i * 43) * 0.5);
+        const sy = base - h * (0.28 + hash(seed + i * 47) * 0.2);
+        const flick = 0.45 + Math.sin(time * 2.6 + i * 1.7) * 0.28;
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, 30);
+        g.addColorStop(0, `rgba(255,196,110,${flick.toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255,196,110,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(sx - 30, sy - 30, 60, 60);
+        ctx.fillStyle = '#ffd982';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }

@@ -7,6 +7,8 @@ const LINES = {
   lift: ['Pier: She is aboard, she is aboard!', 'Hanh: Count her, Last Lantern.'],
   wall: ['Hanh: Wall at two point eight. She is closing.', 'You: Give me the ramp.'],
   bingo: ['Hanh: Bingo, Last Lantern. Turn her now.', 'You: Turning.'],
+  goaround: ['Hanh: Wave off, wave off. Take her round.', 'You: Going around, one pattern.'],
+  dry: ['Hanh: You are dry, Last Lantern. She is in the water.', 'You: ...Last Lantern is down.'],
   last: ['Hanh: Last light, Last Lantern. Everyone home.', 'You: Everyone home.']
 };
 

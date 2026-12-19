@@ -124,15 +124,16 @@ export function drawLaneRing(ctx, x, y, r, number, state) {
   ctx.restore();
 }
 
-export function drawGoAround(ctx, x, y, fpm, price) {
+export function drawGoAround(ctx, x, y, fpm, card) {
+  // The wave off, priced the way the plaque prices it: points, fuel, and the risk.
   ctx.save();
   ctx.fillStyle = 'rgba(200,64,47,0.92)';
-  ctx.fillRect(x, y, 216, 52);
+  ctx.fillRect(x, y, 232, 52);
   ctx.fillStyle = PALETTE.cream;
   ctx.font = `bold 13px ${FONT}`;
   ctx.fillText('GO AROUND', x + 12, y + 20);
   ctx.font = `11px ${FONT_MONO}`;
-  ctx.fillText(`SPACE  ${fpm} fpm  ${price}`, x + 12, y + 40);
+  ctx.fillText(`${card?.key ?? 'X'}  ${fpm} fpm  ${card?.price ?? 0} PTS`, x + 12, y + 40);
   ctx.restore();
 }
 

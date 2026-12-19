@@ -12,13 +12,23 @@ import { createFeats, earn } from './featLedger.js';
 import { frontState } from './stormFronts.js';
 import { seaStateFor } from './seaState.js';
 import { CREW } from './mechanicCrew.js';
-import { forkCards } from './sortieDecisions.js';
+import { forkCards, goAroundCard, patternFuel } from './sortieDecisions.js';
 
 // A point in the boat's own frame: d metres ahead along the heading, l metres to the right.
 function inFrame(f, d, l) {
   const s = Math.sin(rad(f.heading));
   const c = Math.cos(rad(f.heading));
   return { x: f.x + s * d + c * l, z: f.z + c * d - s * l };
+}
+
+// The inverse of project(), for sea level: which (d, l) puts a pier on this pixel. The
+// sides of the frame are placed by eye, not guessed, so nothing lands under the plaque.
+function atScreen(f, cam, sx, sy) {
+  const camY = cam.y;
+  const horizon = cam.pitch * 6 - 0.46 * 640;
+  const d = Math.abs(camY) / ((sy + horizon) / 973);
+  const l = ((sx - 512) * d) / 973;
+  return { ...inFrame(f, d, l), d, l };
 }
 
 // Move the bay's piers, junks and light around the boat, so a shot has the village in
@@ -85,7 +95,7 @@ export function stageCover(seed) {
   f.alt = 96;
   f.speed = 93;
   f.heading = 277;
-  f.bank = 9;
+  f.bank = 15;
   f.throttle = 0.3;
   f.verticalFpm = -140;
   f.flaps = 0.5;
@@ -98,22 +108,51 @@ export function stageCover(seed) {
   world.sea = seaStateFor(32, 9);
   world.gust = 32;
   stageBay(world, { lighthouseX: 300, lightD: 620, pierBase: 430, pierStep: 96, junkBase: 250, junkStep: 110, villageD: 900, villageX: -300 });
-  // Two piers close on either bow, the rest along the horizon: lit water either side.
+
+  // The camera the frame is built for: 62 m behind her, 20 ft above, nine degrees down.
+  const cam = createCamera();
+  cam.x = f.x - Math.sin(rad(f.heading)) * 62;
+  cam.z = f.z - Math.cos(rad(f.heading)) * 62;
+  cam.y = f.alt + 20;
+  cam.yaw = f.heading;
+  cam.pitch = -12;
+  cam.roll = 0;
+
+  // The sides: a lit pier at each bottom corner, with people on it, a sampan alongside
+  // and its lamp on the water; two lantern junks just inside them; the village and the
+  // light along the top corners.
+  const SIDE = [
+    [92, 598],
+    [944, 590],
+    [188, 632],
+    [842, 636],
+    [34, 626],
+    [1000, 624],
+    [282, 636],
+    [742, 636],
+    [430, 638]
+  ];
   world.bay.piers.forEach((pier, i) => {
-    const near = i < 2;
-    const d = near ? 140 + i * 70 : 380 + ((i - 2) % 4) * 130;
-    const l = near ? (i === 0 ? -320 : 350) : -430 + ((i * 7) % 5) * 215;
-    const p = inFrame(f, d, l);
+    const p = atScreen(f, cam, ...SIDE[i % SIDE.length]);
     pier.x = p.x;
     pier.z = p.z;
+    pier.lit = true;
   });
+  const JUNK = [
+    [150, 548],
+    [886, 540],
+    [52, 470],
+    [974, 462],
+    [250, 634],
+    [784, 636],
+    [520, 638]
+  ];
   world.bay.junks.forEach((junk, i) => {
-    const near = i < 3;
-    const d = near ? 120 + i * 70 : 300 + (i % 4) * 150;
-    const l = near ? (i % 2 === 0 ? 240 : -250) : 320 - ((i * 3) % 4) * 210;
-    const p = inFrame(f, d, l);
+    const p = atScreen(f, cam, ...JUNK[i % JUNK.length]);
     junk.x = p.x;
     junk.z = p.z;
+    junk.lantern = true;
+    junk.sail = i % 2 === 0;
   });
   stageLane(world, 12, 2);
   const nextRing = world.lane.rings[world.lane.next];
@@ -122,22 +161,13 @@ export function stageCover(seed) {
   nextRing.z = rp.z;
   nextRing.alt = 198;
   nextRing.radius = 92;
-  world.lane.rings[world.lane.next + 1].threaded = true;
   world.bay.piers[8].lit = true;
-
-  const cam = createCamera();
-  cam.x = f.x - Math.sin(rad(f.heading)) * 62;
-  cam.z = f.z - Math.cos(rad(f.heading)) * 62;
-  cam.y = f.alt + 20;
-  cam.yaw = f.heading;
-  cam.pitch = -9;
-  cam.roll = 0;
 
   return {
     world,
     cam,
-    boat: { x: 512, y: 244, scale: 1.95 },
-    fork: forkCards({ fuelPercent: 12, score: 211450, sinkFpm: 276 }),
+    boat: { x: 512, y: 206, scale: 1.9 },
+    fork: forkCards({ fuelKg: 118, fuelPercent: 32, score: 211450, sinkFpm: 276, ladderMult: 8, wall: 1 }),
     time: 6.4,
     hud: {
       speed: 93,
@@ -164,8 +194,8 @@ export function stageCover(seed) {
       airframe: 89,
       float: 38,
       engine: 74,
-      fuelPercent: 12,
-      fuelKg: 44,
+      fuelPercent: 32,
+      fuelKg: 118,
       rescued: 9,
       rescuedTotal: 9,
       refits: 3,
@@ -254,7 +284,8 @@ export function stageCockpit(seed) {
     },
     ring: 24,
     sinkFpm: -276,
-    goAroundFpm: 955
+    goAroundFpm: 955,
+    goAround: goAroundCard({ fuelKg: 176, ladderMult: 4, wall: 0.5 + 17 / 64 })
   };
 }
 
@@ -294,7 +325,7 @@ export function stageTurnaround(seed) {
       rescued: 3,
       pick: 1,
       cards: [
-        { title: 'REFUEL', sub: 'Tanks to 95 percent', from: '25%', to: '95%', unit: 'FUEL · 222 L TANK', price: '-9', minutes: -9, crew: CREW[1] },
+        { title: 'REFUEL', sub: 'Tanks to 95 percent', from: '25%', to: '95%', unit: 'FUEL · 222 KG TANK', price: '-9', minutes: -9, crew: CREW[1] },
         { title: 'REPAIR', sub: 'Airframe and floats', from: '42', to: '87', unit: 'AIRFRAME', price: '-11', minutes: -11, crew: CREW[0] },
         { title: 'REFIT', sub: 'Job 3 of 18: engine plugs', from: '-8%', to: 'CLOCK', unit: 'TURNAROUND', price: '-5', minutes: -5, crew: CREW[2] }
       ],

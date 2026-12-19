@@ -27,6 +27,7 @@ import { createRecorder, record } from './touchdownRecorder.js';
 import { gradeLanding } from './landingGrader.js';
 import { createCast, createBay, stepBay, rescuePerson, waveCrew, duskForSortie } from './rescueCast.js';
 import { createRandom } from './seededRandom.js';
+import { patternFuel, flarePoints, DRY_RESERVE_KG, PATTERN_MINUTES, GREASER_PTS, TURN_BACK_PTS } from './sortieDecisions.js';
 
 export const EVENT_RING = 1;
 export const EVENT_LIFT = 2;
@@ -39,6 +40,7 @@ export function createWorld(seed) {
   const world = {
     seed,
     time: 0,
+    sortieTime: 0,
     sortieIndex: 0,
     sortie: SORTIES[0],
     stage: 0,
@@ -72,7 +74,10 @@ export function createWorld(seed) {
     front: frontState(1, SORTIES[0].gust),
     sea: seaStateFor(SORTIES[0].gust, 1),
     gust: SORTIES[0].gust,
-    bingo: 60,
+    bingo: false,
+    clockDebt: 0,
+    wavedOff: false,
+    goArounds: 0,
     decisions: [],
     rescue: 0,
     events: 0,
@@ -91,6 +96,8 @@ export function beginSortie(world, index) {
   world.sortie = s;
   world.stage = 0;
   world.phase = 'flight';
+  // The landfall clock is this sortie's clock, not the session's.
+  world.sortieTime = 0;
   world.flight = createFlight(world.seed + s.n);
   world.flight.alt = 240;
   world.flight.speed = 96;
@@ -107,6 +114,10 @@ export function beginSortie(world, index) {
   world.damage = createDamage();
   world.board.current = s.n;
   world.ending = null;
+  world.clockDebt = 0;
+  world.wavedOff = false;
+  world.goArounds = 0;
+  world.bingo = false;
   world.radio = createRadio();
   say(world.radio, 'start');
   waveCrew(world.cast, s.n);
@@ -115,6 +126,7 @@ export function beginSortie(world, index) {
 
 export function stepWorld(world, dt, input) {
   world.time += dt;
+  world.sortieTime += dt;
   world.events = 0;
   stepGusts(world.gusts, dt);
   stepBay(world.bay, dt, world.time);
@@ -190,7 +202,13 @@ function stepFlight(world, dt, input) {
     world.recorder = record(world.recorder, { ...landing, sinkFpm: Math.round(Math.abs(f.verticalFpm)) }, world.time, world.sortie.n);
     world.events |= EVENT_LAND;
     world.phase = 'debrief';
-    if (landing.name === 'GREASER') earn(world.feats, 'GREASER');
+    if (landing.name === 'GREASER') {
+      earn(world.feats, 'GREASER');
+      // A greaser after a wave-off is the bonus the go-around was flown for.
+      if (world.wavedOff) pay(world.score, 'GREASER BONUS', GREASER_PTS);
+    } else if (!world.wavedOff) {
+      earn(world.feats, 'No go-around');
+    }
   }
 
   if (world.fuelPercent <= 0) {
@@ -213,6 +231,53 @@ export function advanceStage(world) {
   world.phase = 'turnaround';
   world.turnaroundMinutes = 52;
   world.board = gradeBoard(world.board, world.sortie.n, 'CLEAN');
+  return world;
+}
+
+// BINGO: turn for the ramp now. The un-flown flare is worth this many points, and the
+// sortie is kept: she lands at the ramp, no dry tank, no lost run.
+export function callBingo(world) {
+  world.score.total = Math.max(0, world.score.total - TURN_BACK_PTS);
+  world.decisions.push({ name: 'BINGO', price: -TURN_BACK_PTS });
+  world.bingo = true;
+  earn(world.feats, 'Dry tank refused');
+  world.board = gradeBoard(world.board, world.sortie.n, 'BINGO');
+  world.phase = 'bingo';
+  say(world.radio, 'bingo');
+  return world;
+}
+
+// GO AROUND: wave off the flare. One pattern's fuel goes out of the tank, four minutes off
+// the landfall clock, the flare's points are forfeit, and she climbs back onto the lane.
+// If the tank cannot hold a pattern plus the reserve, she comes down DRY and the run is lost.
+export function waveOff(world) {
+  const f = world.flight;
+  const spent = patternFuel(world.front.wall);
+  const fuelAfter = world.fuel - spent;
+  world.score.total = Math.max(0, world.score.total - flarePoints([1, 2, 4, 8][world.ladder.grade]));
+  world.decisions.push({ name: 'GO AROUND', price: -flarePoints([1, 2, 4, 8][world.ladder.grade]) });
+  if (fuelAfter <= DRY_RESERVE_KG) {
+    world.fuel = 0;
+    world.fuelPercent = 0;
+    world.phase = 'debrief';
+    world.ending = 'fuel';
+    world.events |= EVENT_LOST;
+    say(world.radio, 'dry');
+    return world;
+  }
+  world.fuel = fuelAfter;
+  world.fuelPercent = fuelPercent(fuelAfter);
+  world.clockDebt += PATTERN_MINUTES;
+  world.wavedOff = true;
+  world.goArounds += 1;
+  f.alt = 260;
+  f.speed = 96;
+  f.verticalFpm = 380;
+  f.bank = 0;
+  f.gear = 0;
+  f.flaps = 0;
+  f.trim = 0;
+  say(world.radio, 'goaround');
   return world;
 }
 

@@ -14,6 +14,7 @@ export const BINDINGS = {
   KeyG: 'gear',
   KeyC: 'chart',
   KeyB: 'bingo',
+  KeyX: 'goAround',
   KeyL: 'ladder',
   KeyM: 'radio',
   KeyP: 'pause',
@@ -22,7 +23,6 @@ export const BINDINGS = {
   Digit3: 'three',
   Enter: 'confirm',
   NumpadEnter: 'confirm',
-  KeyS2: 'save',
   Escape: 'back'
 };
 

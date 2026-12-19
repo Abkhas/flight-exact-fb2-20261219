@@ -57,7 +57,8 @@ export function drawInstrumentStrip(ctx, state, y = 548) {
   ctx.strokeStyle = 'rgba(242,163,60,0.35)';
   ctx.strokeRect(670.5, y + 12.5, 341, 29);
   if (state.fork) {
-    // A priced decision is open: the slot shows the two prices, not the tower.
+    // A priced decision is open: the slot shows the two prices, not the tower, and the
+    // fuel the wave off would leave her with.
     ctx.font = `bold 12px ${FONT}`;
     let fx = 680;
     state.fork.forEach((o, i) => {
@@ -66,13 +67,17 @@ export function drawInstrumentStrip(ctx, state, y = 548) {
         ctx.fillText('|', fx + 6, y + 31);
         fx += 20;
       }
-      ctx.fillStyle = PALETTE.amber;
+      ctx.fillStyle = o.fatal ? PALETTE.redLight : PALETTE.amber;
       ctx.fillText(`${o.n} ${o.title}`, fx, y + 31);
       fx += ctx.measureText(`${o.n} ${o.title}`).width + 6;
       ctx.fillStyle = PALETTE.redLight;
       ctx.fillText(`${o.price}`, fx, y + 31);
-      fx += ctx.measureText(`${o.price}`).width + 16;
+      fx += ctx.measureText(`${o.price}`).width + 8;
     });
+    const last = state.fork[state.fork.length - 1];
+    ctx.fillStyle = last.fatal ? PALETTE.redLight : PALETTE.muted;
+    ctx.font = `bold 10px ${FONT_MONO}`;
+    ctx.fillText(`${last.fuelAfter}KG`, fx + 2, y + 31);
   } else {
     ctx.fillStyle = PALETTE.amber;
     ctx.font = `italic 11px ${FONT}`;

@@ -1,7 +1,7 @@
 // Rain and spray: slanted rain in three depths, spray thrown from the floats, prop wash
 // and the flare smoke. All of it is seeded, so a frame is the same every time.
 
-export function drawRain(ctx, intensity, time, wind, seed) {
+export function drawRain(ctx, intensity, time, wind, seed, lamps = []) {
   if (intensity <= 0) return;
   const slant = -0.55 + wind * 0.02;
   for (let layer = 0; layer < 3; layer += 1) {
@@ -19,6 +19,25 @@ export function drawRain(ctx, intensity, time, wind, seed) {
       ctx.lineTo(x + slant * len, y + len);
     }
     ctx.stroke();
+  }
+
+  // Rain catching the light: the streaks inside a lamp's reach burn warm and bright, so
+  // the dark sides of the frame are not empty air.
+  for (const lamp of lamps) {
+    const n = Math.round(10 + lamp.r * 0.16);
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < n; i += 1) {
+      const a = hash(seed + i * 7.3 + lamp.x * 0.11) * Math.PI * 2;
+      const d = Math.sqrt(hash(seed + i * 3.1 + lamp.y * 0.07)) * lamp.r;
+      const x = lamp.x + Math.cos(a) * d * 1.3;
+      const y = lamp.y + Math.sin(a) * d * 0.8 + ((time * 240 + i * 43) % (lamp.r * 1.2));
+      const fade = 1 - d / lamp.r;
+      ctx.strokeStyle = `rgba(255,232,186,${(0.62 * fade * intensity).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + slant * 11, y + 11 + intensity * 5);
+      ctx.stroke();
+    }
   }
 }
 

@@ -25,17 +25,17 @@ export function applyCard(state, id) {
   if (id === 'refuel') {
     state.fuel = TANK_KG * 0.95;
     state.fuelPercent = 95;
-    state.score -= PRICES.refuel;
+    state.score.total = Math.max(0, state.score.total - PRICES.refuel);
     state.turnaroundMinutes -= 9;
   } else if (id === 'repair') {
     state.airframe = 87;
     state.float = Math.max(state.float, 62);
-    state.score -= PRICES.repair;
+    state.score.total = Math.max(0, state.score.total - PRICES.repair);
     state.turnaroundMinutes -= 11;
   } else if (id === 'refit') {
     state.refits += 1;
     state.clockScale = 0.92;
-    state.score -= PRICES.refit;
+    state.score.total = Math.max(0, state.score.total - PRICES.refit);
     state.turnaroundMinutes -= 5;
   }
   return state;
